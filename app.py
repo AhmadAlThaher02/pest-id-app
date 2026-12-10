@@ -1,7 +1,7 @@
 import streamlit as st
 from identifier import identify
 
-CONFIDENCE_THRESHOLD = 0.7
+CONFIDENCE_THRESHOLD = 0.70
 
 st.title("Pest Identification & IPM Advisory")
 
@@ -13,15 +13,51 @@ photo = st.file_uploader(
 if photo is not None:
     st.image(photo, caption="Uploaded photo")
 
-    if st.button("Identify"):
-        result = identify(photo)
+    st.subheader("About the situation")
 
-        if result["confidence"] >= CONFIDENCE_THRESHOLD:
-            st.success(
-                f"Result: {result['species']} "
-                f"({result['confidence']:.0%})"
-            )
+    facility = st.selectbox(
+        "Facility type",
+        ["Select...", "Food storage / warehouse", "Food processing",
+         "Pharmaceutical", "Other industrial"]
+    )
+    location = st.selectbox(
+        "Where was the insect found?",
+        ["Select...", "In stored product", "On packaging",
+         "Floor or walls", "In a trap", "On equipment", "Other"]
+    )
+    quantity = st.radio(
+        "How many insects were seen?",
+        ["One", "A few", "Many"],
+        horizontal=True
+    )
+    action_taken = st.selectbox(
+        "Action already taken",
+        ["None", "Cleaning", "Chemical treatment", "Other"]
+    )
+    notes = st.text_area("Other notes (optional)")
+
+    if st.button("Identify"):
+        if facility == "Select..." or location == "Select...":
+            st.warning("Please answer the facility and location questions.")
         else:
-            st.warning("Uncertain result. Please ask a specialist to confirm.")
+            result = identify(photo)
+
+            if result["confidence"] >= CONFIDENCE_THRESHOLD:
+                st.success(
+                    f"Result: {result['species']} "
+                    f"({result['confidence']:.0%})"
+                )
+            else:
+                st.warning(
+                    "Uncertain result. Please ask a specialist to confirm."
+                )
+
+            st.subheader("Your answers")
+            st.write(f"**Facility:** {facility}")
+            st.write(f"**Found:** {location}")
+            st.write(f"**Quantity:** {quantity}")
+            st.write(f"**Action taken:** {action_taken}")
+            if notes:
+                st.write(f"**Notes:** {notes}")
 
 st.info("Demo version: identification is not available yet")
