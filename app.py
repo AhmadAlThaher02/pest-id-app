@@ -1,7 +1,7 @@
 import streamlit as st
 from identifier import identify
 
-CONFIDENCE_THRESHOLD = 0.85
+CONFIDENCE_THRESHOLD = 0.4
 
 st.title("Pest Identification & IPM Advisory")
 
