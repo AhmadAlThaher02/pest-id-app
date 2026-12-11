@@ -1,5 +1,6 @@
 import streamlit as st
 from identifier import identify
+from rules import get_advice
 
 CONFIDENCE_THRESHOLD = 0.70
 
@@ -46,6 +47,18 @@ if photo is not None:
                 st.success(
                     f"Result: {result['species']} "
                     f"({result['confidence']:.0%})"
+                )
+
+                st.subheader("Preliminary IPM recommendations")
+                advice = get_advice(result["species"], location, quantity)
+                if advice is None:
+                    st.info("No advice is available for this species yet.")
+                else:
+                    for line in advice:
+                        st.write("- " + line)
+                st.caption(
+                    "Preliminary guidance only. Confirm with a "
+                    "qualified specialist before taking action."
                 )
             else:
                 st.warning(
